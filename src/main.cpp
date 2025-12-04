@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <esp_now.h>
 #include <WiFi.h>
+#include <ArduinoJson.h>
 
 // Receiver MAC address
 uint8_t receiverAddress[] = {0xCC, 0xBA, 0x97, 0x16, 0x2A, 0xF8};
@@ -47,7 +48,17 @@ void setup() {
 }
 
 void loop() {
-  strcpy(data.message, "Hello from transmitter!");
+  // Create JSON document
+  StaticJsonDocument<200> doc;
+  doc["latitude"] = 51.6416;
+  doc["longitude"] = -74.2531;
+  doc["timestamp"] = 1733308800;
+  
+  // Serialize JSON to string
+  serializeJson(doc, data.message, sizeof(data.message));
+  
+  Serial.print("Sending: ");
+  Serial.println(data.message);
   
   esp_err_t result = esp_now_send(receiverAddress, (uint8_t *) &data, sizeof(data));
   
